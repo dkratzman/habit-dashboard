@@ -211,28 +211,20 @@
   </div>
 
   <div class="momentum-metrics" aria-live="polite">
-    <article class="momentum-metric momentum-metric--current">
-      <span>Current check-in streak</span>
-      <strong><b id="momentum-current">—</b> <small id="momentum-current-unit">days</small></strong>
-      <p id="momentum-current-note">Reviewing your recent entries</p>
-    </article>
-    <article class="momentum-metric">
-      <span>Best check-in streak</span>
-      <strong><b id="momentum-best">—</b> <small id="momentum-best-unit">days</small></strong>
-      <p>Your longest run of consecutive entries</p>
-    </article>
-    <article class="momentum-metric">
-      <span>Recent logging</span>
-      <strong><b id="momentum-recent">—/7</b></strong>
-      <p>Entries in the latest completed 7-day window</p>
+    <article class="momentum-metric momentum-metric--streaks">
+      <div class="momentum-streaks__current">
+        <span>Current check-in streak</span>
+        <strong><b id="momentum-current">—</b> <small id="momentum-current-unit">days</small></strong>
+        <p id="momentum-current-note">Reviewing your recent entries</p>
+      </div>
+      <div class="momentum-streaks__best">
+        <span>Best</span>
+        <strong><b id="momentum-best">—</b> <small id="momentum-best-unit">days</small></strong>
+      </div>
     </article>
   </div>
 
   <div class="momentum-body">
-    <div class="momentum-week-wrap">
-      <h3>Latest recorded week</h3>
-      <div class="momentum-week" id="momentum-week"></div>
-    </div>
     <div class="momentum-habits-wrap">
       <div class="momentum-subhead">
         <h3>7-day habit goals</h3>
@@ -241,6 +233,22 @@
         <p class="momentum-empty">Calculating your weekly habit goals...</p>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- =========================
+     DAILY SCRIPTURE REFLECTION
+========================= -->
+<section class="daily-devotional" id="daily-devotional" data-dashboard-page="home" aria-labelledby="daily-devotional-title">
+  <div class="daily-devotional__header">
+    <div>
+      <p class="daily-devotional__eyebrow">A moment for today</p>
+      <h2 id="daily-devotional-title">Daily Scripture</h2>
+    </div>
+    <span class="daily-devotional__date" id="daily-devotional-date"></span>
+  </div>
+  <div class="daily-devotional__content" id="daily-devotional-content" aria-live="polite">
+    <p class="daily-devotional__loading">Finding a reading for today…</p>
   </div>
 </section>
 
@@ -412,6 +420,7 @@
 <section class="chart-section" data-dashboard-page="trends">
   <div class="chart-header">
     <h2>Ratings</h2>
+    <span class="chart-header-note">Long ranges show weekly averages; All shows monthly averages.</span>
   </div>
   <div class="chart-container">
     <canvas id="ratingsChart"></canvas>
@@ -473,6 +482,7 @@
 <script src="habitPreferences.js"></script>
 <script src="habitCoach.js"></script>
 <script src="momentum.js"></script>
+<script src="dailyDevotional.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="script.js"></script>
 

@@ -18,6 +18,7 @@ const rootFiles = [
   "habitPreferences.js",
   "habitCoach.js",
   "momentum.js",
+  "dailyDevotional.js",
   "theme.js",
   "supabaseClient.js"
 ];

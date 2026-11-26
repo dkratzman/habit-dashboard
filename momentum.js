@@ -159,11 +159,6 @@
     };
   }
 
-  function formatDayLabel(dateKey) {
-    const [year, month, day] = dateKey.split("-").map(Number);
-    return new Date(year, month - 1, day).toLocaleDateString(undefined, { weekday: "short" });
-  }
-
   function dayWord(count) {
     return count === 1 ? "day" : "days";
   }
@@ -171,27 +166,6 @@
   function setText(id, text) {
     const element = document.getElementById(id);
     if (element) element.textContent = text;
-  }
-
-  function renderWeek(days) {
-    const container = document.getElementById("momentum-week");
-    if (!container) return;
-    container.replaceChildren();
-
-    days.forEach(day => {
-      const item = document.createElement("div");
-      item.className = `momentum-day${day.logged ? " is-logged" : ""}${day.isToday ? " is-today" : ""}`;
-      item.setAttribute("aria-label", `${day.date}: ${day.logged ? "entry saved" : "no entry"}${day.isToday ? ", today" : ""}`);
-
-      const weekday = document.createElement("span");
-      weekday.textContent = formatDayLabel(day.date).slice(0, 2);
-      const marker = document.createElement("i");
-      marker.setAttribute("aria-hidden", "true");
-      const date = document.createElement("small");
-      date.textContent = String(Number(day.date.slice(-2)));
-      item.append(weekday, marker, date);
-      container.appendChild(item);
-    });
   }
 
   function renderHabits(habits) {
@@ -259,14 +233,12 @@
     setText("momentum-current-unit", dayWord(momentum.currentCheckInStreak));
     setText("momentum-best", String(momentum.longestCheckInStreak));
     setText("momentum-best-unit", dayWord(momentum.longestCheckInStreak));
-    setText("momentum-recent", `${momentum.recentLoggedDays}/7`);
     setText(
       "momentum-current-note",
       momentum.currentCheckInStreak
         ? momentum.currentCheckInThrough === momentum.today ? "Includes today" : "Active through yesterday"
         : "Log today to begin"
     );
-    renderWeek(momentum.recentDays);
     renderHabits(momentum.habits);
     container.classList.add("is-ready");
   }

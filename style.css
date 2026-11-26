@@ -86,6 +86,13 @@ section {
   line-height: 1.2;
 }
 
+.chart-header-note {
+  color: color-mix(in srgb, var(--text-color) 62%, transparent);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  text-align: right;
+}
+
 .chart-toggle-legend {
   display: flex;
   flex-wrap: wrap;
@@ -2043,6 +2050,119 @@ body.journal .auth-card::after {
   box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
 }
 
+.daily-devotional {
+  margin: 20px auto;
+  padding: 22px 24px;
+  border: 1px solid color-mix(in srgb, var(--border-color) 72%, #64715b 28%);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 100% 0, rgba(100, 113, 91, 0.11), transparent 36%),
+    var(--card-bg);
+  box-shadow: 0 10px 26px rgba(35, 33, 27, 0.055);
+}
+
+.daily-devotional__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.daily-devotional__eyebrow,
+.daily-devotional__basis {
+  margin: 0;
+  color: color-mix(in srgb, var(--text-color) 68%, #64715b 32%);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.daily-devotional__header h2 {
+  margin: 4px 0 0;
+  font-size: 1.2rem;
+}
+
+.daily-devotional__date {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--muted-bg);
+  font-size: 0.74rem;
+  font-weight: 650;
+}
+
+.daily-devotional__content {
+  max-width: 760px;
+  padding-top: 17px;
+}
+
+.daily-devotional__basis {
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.daily-devotional__reading-title {
+  margin: 8px 0 10px;
+  font-size: 1.08rem;
+}
+
+.daily-devotional__scripture {
+  margin: 0;
+  padding: 13px 16px;
+  border-left: 3px solid #64715b;
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--muted-bg) 68%, var(--card-bg) 32%);
+  font-size: 0.94rem;
+  line-height: 1.7;
+}
+
+.daily-devotional__citation {
+  margin: 8px 0 18px;
+  font-size: 0.75rem;
+}
+
+.daily-devotional__citation a {
+  color: color-mix(in srgb, var(--text-color) 73%, #64715b 27%);
+  text-underline-offset: 3px;
+}
+
+.daily-devotional__section-label {
+  margin: 15px 0 4px;
+  font-size: 0.72rem;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.daily-devotional__connection,
+.daily-devotional__question {
+  margin: 0;
+  font-size: 0.89rem;
+  line-height: 1.6;
+}
+
+.daily-devotional__question {
+  font-weight: 650;
+}
+
+.daily-devotional__privacy {
+  margin: 18px 0 0;
+  font-size: 0.68rem;
+  line-height: 1.4;
+  opacity: 0.58;
+}
+
+.daily-devotional__loading {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.65;
+}
+
 .momentum-header,
 .momentum-subhead {
   display: flex;
@@ -2077,8 +2197,7 @@ body.journal .auth-card::after {
 
 .momentum-metrics {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
   margin-top: 16px;
 }
 
@@ -2093,6 +2212,70 @@ body.journal .auth-card::after {
 .momentum-metric--current {
   border-color: color-mix(in srgb, var(--border-color) 55%, #22c55e 45%);
   background: color-mix(in srgb, var(--card-bg) 90%, #dcfce7 10%);
+}
+
+.momentum-metric--streaks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 15px 18px;
+  border-color: color-mix(in srgb, var(--border-color) 55%, #22c55e 45%);
+  background: color-mix(in srgb, var(--card-bg) 94%, #dcfce7 6%);
+}
+
+.momentum-streaks__current > span,
+.momentum-streaks__best > span {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+.momentum-streaks__current strong,
+.momentum-streaks__best strong {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.momentum-streaks__current strong b {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.momentum-streaks__current strong small,
+.momentum-streaks__best strong small {
+  font-size: 0.78rem;
+  font-weight: 700;
+  opacity: 0.66;
+}
+
+.momentum-streaks__current p {
+  margin: 7px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  opacity: 0.66;
+}
+
+.momentum-streaks__best {
+  min-width: 96px;
+  padding-left: 20px;
+  border-left: 1px solid color-mix(in srgb, var(--border-color) 78%, transparent);
+}
+
+.momentum-streaks__best > span {
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+  font-size: 0.68rem;
+}
+
+.momentum-streaks__best strong b {
+  font-size: 1.35rem;
+  line-height: 1;
+  opacity: 0.78;
 }
 
 .momentum-metric > span {
@@ -2130,8 +2313,7 @@ body.journal .auth-card::after {
 
 .momentum-body {
   display: grid;
-  grid-template-columns: minmax(240px, 0.8fr) minmax(320px, 1.2fr);
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
   margin-top: 20px;
   padding-top: 18px;
   border-top: 1px solid var(--border-color);
@@ -2144,57 +2326,6 @@ body.journal .auth-card::after {
 
 .momentum-subhead h3 {
   margin-bottom: 12px;
-}
-
-.momentum-subhead span {
-  font-size: 0.7rem;
-  opacity: 0.58;
-}
-
-.momentum-week {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.momentum-day {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  min-width: 0;
-  padding: 7px 2px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  font-size: 0.68rem;
-  opacity: 0.63;
-}
-
-.momentum-day i {
-  width: 16px;
-  height: 16px;
-  border: 2px solid color-mix(in srgb, var(--border-color) 75%, var(--text-color) 25%);
-  border-radius: 50%;
-  background: var(--card-bg);
-}
-
-.momentum-day small {
-  font-size: 0.66rem;
-}
-
-.momentum-day.is-logged {
-  opacity: 1;
-}
-
-.momentum-day.is-logged i {
-  border-color: #22a653;
-  background: #22a653;
-  box-shadow: inset 0 0 0 3px var(--card-bg);
-}
-
-.momentum-day.is-today {
-  border-color: color-mix(in srgb, var(--border-color) 60%, #22c55e 40%);
-  background: color-mix(in srgb, var(--muted-bg) 80%, #dcfce7 20%);
-  opacity: 1;
 }
 
 .momentum-habits {
@@ -2339,17 +2470,10 @@ body.journal .momentum-label {
 }
 
 body.journal .momentum-metric,
-body.journal .momentum-habit,
-body.journal .momentum-day.is-today {
+body.journal .momentum-habit {
   border-color: rgba(100, 113, 91, 0.28);
   border-radius: 2px 7px 4px 2px;
   background: rgba(233, 222, 202, 0.56);
-}
-
-body.journal .momentum-day.is-logged i {
-  border-color: var(--journal-sage);
-  background: var(--journal-sage);
-  box-shadow: inset 0 0 0 3px var(--journal-paper);
 }
 
 body.journal .momentum-habit__segment.is-success {
@@ -2365,15 +2489,30 @@ body.journal .momentum-habit {
   box-shadow: 0 2px 4px rgba(84, 68, 48, 0.035), inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
-@media (max-width: 700px) {
-  .momentum-body {
-    grid-template-columns: 1fr;
-  }
-}
-
 @media (max-width: 520px) {
   .momentum-panel {
     padding: 14px;
+  }
+
+  .daily-devotional {
+    padding: 16px;
+  }
+
+  .daily-devotional__header {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .daily-devotional__date {
+    max-width: 132px;
+    padding: 5px 8px;
+    font-size: 0.68rem;
+    text-align: center;
+  }
+
+  .daily-devotional__scripture {
+    padding: 12px 13px;
+    font-size: 0.9rem;
   }
 
   .momentum-header {
@@ -2385,21 +2524,31 @@ body.journal .momentum-habit {
     grid-template-columns: 1fr;
   }
 
-  .momentum-metric {
+  .momentum-metric:not(.momentum-metric--streaks) {
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: center;
     column-gap: 12px;
   }
 
-  .momentum-metric strong {
+  .momentum-metric:not(.momentum-metric--streaks) strong {
     grid-column: 2;
     grid-row: 1 / span 2;
     margin: 0;
   }
 
-  .momentum-metric p {
+  .momentum-metric:not(.momentum-metric--streaks) p {
     margin-top: 3px;
+  }
+
+  .momentum-metric--streaks {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .momentum-streaks__best {
+    min-width: 78px;
+    padding-left: 14px;
   }
 
   .momentum-habits {

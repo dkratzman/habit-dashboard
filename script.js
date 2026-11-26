@@ -9,6 +9,7 @@ let ratingsChart = null;
 let sleepChart = null;
 let habitChart = null;
 let hoursChart = null;
+const ratingsVisibleSeries = new Set(["Overall"]);
 
 const IS_DASHBOARD =
   document.getElementById("ratingsChart") !== null;
@@ -509,6 +510,50 @@ function buildDisplayTimeline(data, range = getPresetDateRange()) {
   return display;
 }
 
+function buildTrendAverageTimeline(data, range = getPresetDateRange()) {
+  const weeklyPresets = new Set(["3m", "ytd", "1y"]);
+  const monthlyPreset = range.preset === "all";
+  if (!weeklyPresets.has(range.preset) && !monthlyPreset) return data;
+
+  const fields = [
+    "overallFeeling", "physicalFeeling", "mentalFeeling", "energyFeeling",
+    "timeUpHours", "timeInBedHours", "hoursWorked", "hoursPersonal",
+  ];
+  const groups = new Map();
+  data.forEach((entry) => {
+    const date = isoDateToLocalDate(entry.date);
+    if (!date) return;
+
+    let bucketStart;
+    if (monthlyPreset) {
+      bucketStart = new Date(date.getFullYear(), date.getMonth(), 1);
+    } else {
+      const daysSinceMonday = (date.getDay() + 6) % 7;
+      bucketStart = new Date(date.getFullYear(), date.getMonth(), date.getDate() - daysSinceMonday);
+      if (range.startDate && bucketStart < range.startDate) {
+        bucketStart = new Date(range.startDate.getFullYear(), range.startDate.getMonth(), range.startDate.getDate());
+      }
+    }
+
+    const key = normalizeDateOnlyISO(bucketStart);
+    if (!groups.has(key)) groups.set(key, { date: key, values: Object.fromEntries(fields.map(field => [field, []])) });
+    const group = groups.get(key);
+    fields.forEach((field) => {
+      const value = entry[field];
+      if (value != null && Number.isFinite(Number(value))) group.values[field].push(Number(value));
+    });
+  });
+
+  return [...groups.values()].sort((a, b) => a.date.localeCompare(b.date)).map(group => {
+    const result = { date: group.date, isAverageBucket: true };
+    fields.forEach((field) => {
+      const values = group.values[field];
+      result[field] = values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+    });
+    return result;
+  });
+}
+
 function getMonthKeysForRange(data, range = getPresetDateRange()) {
   if (!range.startDate) {
     return [...new Set(data.map((entry) => entry.date.slice(0, 7)))].sort();
@@ -544,8 +589,10 @@ function buildCharts(data) {
   const theme = getChartTheme();
   const timeGoals = getActiveDashboardTimeGoals();
 
+  const activeRange = getPresetDateRange();
   const actualSorted = [...data].sort((a, b) => a.date.localeCompare(b.date));
-  const sorted = buildDisplayTimeline(actualSorted);
+  const sorted = buildDisplayTimeline(actualSorted, activeRange);
+  const trendData = buildTrendAverageTimeline(sorted, activeRange);
   console.log("Chart range render:", {
     preset: localStorage.getItem("filterPreset") || "1m",
     entries: actualSorted.length,
@@ -561,7 +608,7 @@ function buildCharts(data) {
     filteredRows: actualSorted,
     axisDates: sorted.map((entry) => entry.date),
   };
-  const labels = sorted.map(d => normalizeDateOnlyISO(d.date));
+  const labels = trendData.map(d => normalizeDateOnlyISO(d.date));
   const n = labels.length;
 
   // averages
@@ -627,6 +674,11 @@ function buildCharts(data) {
         const nextVisible = !chart.isDatasetVisible(datasetIndex);
         chart.setDatasetVisibility(datasetIndex, nextVisible);
 
+        if (chart === ratingsChart) {
+          if (nextVisible) ratingsVisibleSeries.add(dataset.label);
+          else ratingsVisibleSeries.delete(dataset.label);
+        }
+
         chart.data.datasets.forEach((candidate, candidateIndex) => {
           if (candidate._averageFor === dataset.label) {
             chart.setDatasetVisibility(candidateIndex, nextVisible);
@@ -649,7 +701,12 @@ function buildCharts(data) {
       maxRotation: 0,
       maxTicksLimit: 6,
       callback(value) {
-        return formatDateTick(this.getLabelForValue(value));
+        const label = this.getLabelForValue(value);
+        if (activeRange.preset === "all") {
+          const date = isoDateToLocalDate(label);
+          return date?.toLocaleDateString("en-US", { month: "short", year: "2-digit" }) || "";
+        }
+        return formatDateTick(label);
       },
     },
     grid: { color: theme.gridColor },
@@ -658,7 +715,16 @@ function buildCharts(data) {
   const dateTooltip = {
     callbacks: {
       title(items) {
-        return items?.[0]?.label ? formatDate(items[0].label) : "";
+        const item = items?.[0];
+        if (!item?.label) return "";
+        if (trendData[item.dataIndex]?.isAverageBucket) {
+          if (activeRange.preset === "all") {
+            const date = isoDateToLocalDate(item.label);
+            return date ? date.toLocaleDateString("en-US", { month: "long", year: "numeric" }) + " average" : "";
+          }
+          return "Week of " + formatDate(item.label);
+        }
+        return formatDate(item.label);
       },
     },
   };
@@ -670,15 +736,15 @@ function buildCharts(data) {
     data: {
       labels,
       datasets: [
-        { label: "Overall", data: sorted.map(d => d.overallFeeling), borderColor: theme.palette.overall, tension: 0.3, spanGaps: true, pointRadius: 3 },
-        { label: "Physical", data: sorted.map(d => d.physicalFeeling), borderColor: theme.palette.physical, tension: 0.3, spanGaps: true, pointRadius: 3 },
-        { label: "Mental", data: sorted.map(d => d.mentalFeeling), borderColor: theme.palette.mental, tension: 0.3, spanGaps: true, pointRadius: 3 },
-        { label: "Energy", data: sorted.map(d => d.energyFeeling), borderColor: theme.palette.energy, tension: 0.3, spanGaps: true, pointRadius: 3 },
+        { label: "Overall", data: trendData.map(d => d.overallFeeling), borderColor: theme.palette.overall, tension: 0.3, spanGaps: true, pointRadius: 2, hidden: !ratingsVisibleSeries.has("Overall") },
+        { label: "Physical", data: trendData.map(d => d.physicalFeeling), borderColor: theme.palette.physical, tension: 0.3, spanGaps: true, pointRadius: 2, hidden: !ratingsVisibleSeries.has("Physical") },
+        { label: "Mental", data: trendData.map(d => d.mentalFeeling), borderColor: theme.palette.mental, tension: 0.3, spanGaps: true, pointRadius: 2, hidden: !ratingsVisibleSeries.has("Mental") },
+        { label: "Energy", data: trendData.map(d => d.energyFeeling), borderColor: theme.palette.energy, tension: 0.3, spanGaps: true, pointRadius: 2, hidden: !ratingsVisibleSeries.has("Energy") },
 
-        { label: "Avg", data: markerData(avgOverall), borderColor: theme.palette.overallSoft, pointRadius: 4, showLine: false, _isAverageMarker: true, _averageFor: "Overall", _labelText: avgOverall != null ? avgOverall.toFixed(1) : "" },
-        { label: "Avg", data: markerData(avgPhysical), borderColor: theme.palette.physicalSoft, pointRadius: 4, showLine: false, _isAverageMarker: true, _averageFor: "Physical", _labelText: avgPhysical != null ? avgPhysical.toFixed(1) : "" },
-        { label: "Avg", data: markerData(avgMental), borderColor: theme.palette.mentalSoft, pointRadius: 4, showLine: false, _isAverageMarker: true, _averageFor: "Mental", _labelText: avgMental != null ? avgMental.toFixed(1) : "" },
-        { label: "Avg", data: markerData(avgEnergy), borderColor: theme.palette.energySoft, pointRadius: 4, showLine: false, _isAverageMarker: true, _averageFor: "Energy", _labelText: avgEnergy != null ? avgEnergy.toFixed(1) : "" },
+        { label: "Avg", data: markerData(avgOverall), borderColor: theme.palette.overallSoft, pointRadius: 4, showLine: false, _isAverageMarker: true, _averageFor: "Overall", _labelText: avgOverall != null ? avgOverall.toFixed(1) : "", hidden: !ratingsVisibleSeries.has("Overall") },
+        { label: "Avg", data: markerData(avgPhysical), borderColor: theme.palette.physicalSoft, pointRadius: 4, showLine: false, _isAverageMarker: true, _averageFor: "Physical", _labelText: avgPhysical != null ? avgPhysical.toFixed(1) : "", hidden: !ratingsVisibleSeries.has("Physical") },
+        { label: "Avg", data: markerData(avgMental), borderColor: theme.palette.mentalSoft, pointRadius: 4, showLine: false, _isAverageMarker: true, _averageFor: "Mental", _labelText: avgMental != null ? avgMental.toFixed(1) : "", hidden: !ratingsVisibleSeries.has("Mental") },
+        { label: "Avg", data: markerData(avgEnergy), borderColor: theme.palette.energySoft, pointRadius: 4, showLine: false, _isAverageMarker: true, _averageFor: "Energy", _labelText: avgEnergy != null ? avgEnergy.toFixed(1) : "", hidden: !ratingsVisibleSeries.has("Energy") },
       ],
     },
     options: {
@@ -711,8 +777,8 @@ function buildCharts(data) {
     data: {
       labels,
       datasets: [
-        { label: "Time Up", data: sorted.map(d => d.timeUpHours), borderColor: theme.palette.wake, tension: 0.3, spanGaps: true, pointRadius: 3 },
-        { label: "Time in Bed", data: sorted.map(d => d.timeInBedHours), borderColor: theme.palette.bed, tension: 0.3, spanGaps: true, pointRadius: 3 },
+        { label: "Time Up", data: trendData.map(d => d.timeUpHours), borderColor: theme.palette.wake, tension: 0.3, spanGaps: true, pointRadius: 2 },
+        { label: "Time in Bed", data: trendData.map(d => d.timeInBedHours), borderColor: theme.palette.bed, tension: 0.3, spanGaps: true, pointRadius: 2 },
 
         { label: "Avg", data: markerData(avgTimeUp), borderColor: theme.palette.wakeSoft, pointRadius: 4, showLine: false, _isAverageMarker: true, _labelText: formatTimeFromHours(avgTimeUp) },
         { label: "Avg", data: markerData(avgTimeBed), borderColor: theme.palette.bedSoft, pointRadius: 4, showLine: false, _isAverageMarker: true, _labelText: formatTimeFromHours(avgTimeBed) },
@@ -815,8 +881,8 @@ function buildCharts(data) {
   /* TIME ALLOCATION */
   const hoursCanvas = document.getElementById("hoursChart");
   if (hoursCanvas) {
-    let workData = sorted.map(d => d.hoursWorked);
-    let personalData = sorted.map(d => d.hoursPersonal);
+    let workData = trendData.map(d => d.hoursWorked);
+    let personalData = trendData.map(d => d.hoursPersonal);
     let hoursLabels = labels;
 
     if (HOURS_CHART_CONFIG.weekly) {
@@ -1023,6 +1089,16 @@ function refreshMomentum() {
 
 window.refreshMomentum = refreshMomentum;
 
+function refreshDailyDevotional() {
+  if (!IS_DASHBOARD || !window.DailyDevotional || !Array.isArray(window.allData)) return;
+  window.dailyDevotional = window.DailyDevotional.buildDevotional(window.allData, {
+    userId: window.dashboardUserId || "local",
+  });
+  window.DailyDevotional.render("daily-devotional-content", window.dailyDevotional);
+}
+
+window.refreshDailyDevotional = refreshDailyDevotional;
+
 // -------------------------
 // Load data
 // -------------------------
@@ -1067,6 +1143,7 @@ window.addEventListener("load", async () => {
 
   allData = data.map(mapRow);
   window.allData = allData;
+  window.dashboardUserId = session.user.id;
 
   if (IS_DASHBOARD) {
     setupFilters();
@@ -1077,6 +1154,7 @@ window.addEventListener("load", async () => {
   window.weeklySummary = computeWeeklySummary(allData);
   refreshHabitCoach();
   refreshMomentum();
+  refreshDailyDevotional();
   window.dispatchEvent(new CustomEvent("habitdash:weekly-summary-ready"));
   console.log("📊 weeklySummary", window.weeklySummary);
 });
